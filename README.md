@@ -18,8 +18,6 @@ O aplicativo não processa dinheiro real, não representa uma instituição fina
 - Widget tests
 - Integration tests
 - GitHub Actions
-- Código Dart sem `else`
-- Código Dart sem comentários
 - Organização Feature First
 
 ## Funcionalidades
