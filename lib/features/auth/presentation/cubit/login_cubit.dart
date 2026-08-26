@@ -15,10 +15,14 @@ final class LoginCubit extends Cubit<LoginState> {
   }) async {
     emit(const LoginLoading());
 
+    final startedAt = DateTime.now();
+
     final result = await _authenticate(
       document: document,
       password: password,
     );
+
+    await _waitMinimumLoadingTime(startedAt);
 
     if (result is Success<AuthSession>) {
       emit(LoginSuccess(result.value));
@@ -26,6 +30,24 @@ final class LoginCubit extends Cubit<LoginState> {
     }
 
     final failure = result as Failure<AuthSession>;
-    emit(LoginFailure(failure.message));
+
+    emit(
+      LoginFailure(failure.message),
+    );
+  }
+
+  Future<void> _waitMinimumLoadingTime(
+    DateTime startedAt,
+  ) async {
+    const minimumDuration = Duration(seconds: 4);
+
+    final elapsed = DateTime.now().difference(startedAt);
+    final remaining = minimumDuration - elapsed;
+
+    if (remaining <= Duration.zero) {
+      return;
+    }
+
+    await Future<void>.delayed(remaining);
   }
 }

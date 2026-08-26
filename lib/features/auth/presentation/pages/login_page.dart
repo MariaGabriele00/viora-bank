@@ -7,6 +7,7 @@ import 'package:viora_bank/features/auth/presentation/widgets/login_background.d
 import 'package:viora_bank/features/auth/presentation/widgets/login_brand_mark.dart';
 import 'package:viora_bank/features/auth/presentation/widgets/login_environment_notice.dart';
 import 'package:viora_bank/features/auth/presentation/widgets/login_form.dart';
+import 'package:viora_bank/features/auth/presentation/widgets/login_loading_overlay.dart';
 import 'package:viora_bank/features/auth/presentation/widgets/login_welcome_content.dart';
 
 final class LoginPage extends StatefulWidget {
@@ -33,38 +34,52 @@ final class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return BlocListener<LoginCubit, LoginState>(
       listener: _handleLoginState,
-      child: Scaffold(
-        resizeToAvoidBottomInset: true,
-        body: Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            const LoginBackground(),
-            SafeArea(
-              child: ListView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(24, 26, 24, 28),
-                children: <Widget>[
-                  const LoginBrandMark(),
-                  const SizedBox(height: 42),
-                  const LoginWelcomeContent(),
-                  const SizedBox(height: 48),
-                  LoginForm(
-                    documentController: _documentController,
-                    passwordController: _passwordController,
-                    obscurePassword: _obscurePassword,
-                    onTogglePasswordVisibility:
-                        _togglePasswordVisibility,
-                    onFillDemo: _fillDemoCredentials,
-                    onSubmit: _submit,
+      child: BlocSelector<LoginCubit, LoginState, bool>(
+        selector: (LoginState state) => state is LoginLoading,
+        builder: (BuildContext context, bool loading) {
+          return Scaffold(
+            resizeToAvoidBottomInset: true,
+            body: Stack(
+              fit: StackFit.expand,
+              children: <Widget>[
+                const LoginBackground(),
+                SafeArea(
+                  child: ListView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(
+                      24,
+                      26,
+                      24,
+                      28,
+                    ),
+                    children: <Widget>[
+                      const LoginBrandMark(),
+                      const SizedBox(height: 42),
+                      const LoginWelcomeContent(),
+                      const SizedBox(height: 48),
+                      LoginForm(
+                        documentController: _documentController,
+                        passwordController: _passwordController,
+                        obscurePassword: _obscurePassword,
+                        onTogglePasswordVisibility: _togglePasswordVisibility,
+                        onFillDemo: _fillDemoCredentials,
+                        onSubmit: _submit,
+                      ),
+                      const SizedBox(height: 20),
+                      const LoginEnvironmentNotice(),
+                    ],
                   ),
-                  const SizedBox(height: 20),
-                  const LoginEnvironmentNotice(),
-                ],
-              ),
+                ),
+                Positioned.fill(
+                  child: LoginLoadingOverlay(
+                    visible: loading,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -97,7 +112,10 @@ final class _LoginPageState extends State<LoginPage> {
     }
 
     if (state is LoginFailure) {
-      _showFailure(context, state.message);
+      _showFailure(
+        context,
+        state.message,
+      );
     }
   }
 
